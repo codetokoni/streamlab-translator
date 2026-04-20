@@ -19,6 +19,9 @@
     "@fastify/cors": "^10.0.1",
     "dotenv": "^16.4.5",
     "pino": "^9.5.0",
-    "pino-pretty": "^11.3.0"
+    "pino-pretty": "^11.3.0",
+    "@fastify/swagger": "^9.0.0",
+    "@fastify/swagger-ui": "^5.0.0",
+    "js-yaml": "^4.1.0"
   }
 }

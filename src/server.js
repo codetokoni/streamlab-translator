@@ -10,6 +10,12 @@ import cors from '@fastify/cors';
 import { logger } from './logger.js';
 import { sessionManager } from './session.js';
 import { TARGET_LANGS, LANG_BY_CODE } from './languages.js';
+import swagger from '@fastify/swagger'
+import swaggerUI from '@fastify/swagger-ui'
+import { readFileSync } from 'node:fs'
+import { load as yamlLoad } from 'js-yaml'
+import { fileURLToPath } from 'node:url'
+import { dirname, resolve } from 'node:path'
 
 // ---- Config ----
 const CONFIG = {
@@ -41,6 +47,19 @@ await app.register(websocket, {
     clientTracking: true,
   },
 });
+
+// ---- Swagger UI at /docs ----
+const __filename_docs = fileURLToPath(import.meta.url)
+const __dirname_docs  = dirname(__filename_docs)
+try {
+  const specPath = resolve(__dirname_docs, '../docs/openapi.yaml')
+  const openapiDoc = yamlLoad(readFileSync(specPath, 'utf8'))
+  await app.register(swagger, { mode: 'static', specification: { document: openapiDoc } })
+  await app.register(swaggerUI, { routePrefix: '/docs' })
+  logger.info({ route: '/docs' }, 'swagger ui mounted')
+} catch (err) {
+  logger.warn({ err: err.message }, 'swagger ui not mounted (openapi.yaml missing?)')
+}
 
 // ---- Auth helper for protected endpoints ----
 function requireSecret(req, reply) {

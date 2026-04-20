@@ -1,0 +1,233 @@
+﻿openapi: 3.1.0
+info:
+  title: StreamLab Translator API
+  version: 1.0.0
+  description: Real-time multilingual caption service.
+  contact:
+    name: StreamLab AI
+    url: https://streamlab.cloud
+  license:
+    name: Proprietary
+servers:
+  - url: https://translator.streamlab.cloud
+    description: Production
+tags:
+  - name: Public
+  - name: Sessions (protected)
+security: []
+components:
+  securitySchemes:
+    SharedSecret:
+      type: apiKey
+      in: header
+      name: X-Streamlab-Secret
+  schemas:
+    LanguageShort:
+      type: object
+      required: [code, name, flag]
+      properties:
+        code: { type: string, example: "yo" }
+        name: { type: string, example: "Yoruba" }
+        flag: { type: string, example: "NG" }
+    LanguageFull:
+      allOf:
+        - $ref: '#/components/schemas/LanguageShort'
+        - type: object
+          required: [nativeName]
+          properties:
+            nativeName: { type: string }
+            rtl: { type: boolean, default: false }
+    ServiceInfo:
+      type: object
+      properties:
+        service: { type: string }
+        version: { type: string }
+        uptime: { type: number }
+        sessions: { type: integer }
+        languages:
+          type: array
+          items: { $ref: '#/components/schemas/LanguageShort' }
+    Health:
+      type: object
+      required: [status, sessions, uptime, memory]
+      properties:
+        status: { type: string, enum: [ok] }
+        sessions: { type: integer }
+        uptime: { type: number }
+        memory: { type: string }
+    LanguageList:
+      type: object
+      properties:
+        languages:
+          type: array
+          items: { $ref: '#/components/schemas/LanguageFull' }
+    StartSessionRequest:
+      type: object
+      required: [streamKey]
+      properties:
+        streamKey: { type: string, example: HealingSchool }
+        slug: { type: string, example: healing-school }
+        hlsUrl: { type: string, format: uri }
+    SessionSnapshot:
+      type: object
+      properties:
+        streamKey: { type: string }
+        slug: { type: string, nullable: true }
+        hlsUrl: { type: string, format: uri }
+        startedAt: { type: string, format: date-time }
+        uptimeSec: { type: integer }
+        subscribers:
+          type: object
+          additionalProperties: { type: integer }
+        transcriber:
+          type: object
+          additionalProperties: true
+        translator:
+          type: object
+          additionalProperties: true
+    StartSessionResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        session: { $ref: '#/components/schemas/SessionSnapshot' }
+    StopSessionRequest:
+      type: object
+      required: [streamKey]
+      properties:
+        streamKey: { type: string }
+    StopSessionResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+    SessionsListResponse:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items: { $ref: '#/components/schemas/SessionSnapshot' }
+    PublicSessionStatus:
+      type: object
+      properties:
+        streamKey: { type: string }
+        slug: { type: string, nullable: true }
+        active: { type: boolean, enum: [true] }
+        subscribers: { type: integer }
+        uptimeSec: { type: integer }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+  responses:
+    Unauthorized:
+      description: Missing or invalid X-Streamlab-Secret
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+paths:
+  /:
+    get:
+      tags: [Public]
+      summary: Service info + language list
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceInfo' }
+  /health:
+    get:
+      tags: [Public]
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /languages:
+    get:
+      tags: [Public]
+      summary: List all supported languages
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LanguageList' }
+  /sessions/{streamKey}:
+    get:
+      tags: [Public]
+      summary: Public session status
+      parameters:
+        - name: streamKey
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Active
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicSessionStatus' }
+        '404':
+          description: No session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /sessions/start:
+    post:
+      tags: [Sessions (protected)]
+      summary: Start a translation session
+      security: [{ SharedSecret: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartSessionRequest' }
+      responses:
+        '200':
+          description: Started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StartSessionResponse' }
+        '400':
+          description: streamKey missing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /sessions/stop:
+    post:
+      tags: [Sessions (protected)]
+      summary: Stop a translation session
+      security: [{ SharedSecret: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StopSessionRequest' }
+      responses:
+        '200':
+          description: Stopped
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StopSessionResponse' }
+        '400':
+          description: streamKey missing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /sessions:
+    get:
+      tags: [Sessions (protected)]
+      summary: All active sessions
+      security: [{ SharedSecret: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionsListResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
