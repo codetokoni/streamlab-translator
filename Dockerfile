@@ -1,4 +1,4 @@
-# StreamLab Translator — Dockerfile
+# StreamLab Translator ??? Dockerfile
 # Required because Railway's default Node buildpack doesn't include ffmpeg.
 FROM node:20-slim
 
@@ -16,8 +16,9 @@ RUN npm install --omit=dev
 
 # App code
 COPY src ./src
+COPY docs ./docs
 
-# Railway injects PORT env var — we respect it in server.js
+# Railway injects PORT env var ??? we respect it in server.js
 ENV NODE_ENV=production
 
 EXPOSE 3000
