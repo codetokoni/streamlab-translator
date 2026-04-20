@@ -1,0 +1,89 @@
+﻿asyncapi: 2.6.0
+info:
+  title: StreamLab Translator â€” Live Captions
+  version: 1.0.0
+  description: Public WebSocket stream of translated captions.
+servers:
+  production:
+    url: translator.streamlab.cloud
+    protocol: wss
+channels:
+  /captions:
+    description: Live caption stream for one stream key in one target language.
+    bindings:
+      ws:
+        query:
+          type: object
+          required: [stream, lang]
+          properties:
+            stream: { type: string }
+            lang:
+              type: string
+              enum: [en, es, fr, pt, de, it, ru, ar, zh, ja, ko, hi, sw, yo, ig, ha]
+    publish:
+      summary: Messages the client sends to the server.
+      message:
+        oneOf:
+          - $ref: '#/components/messages/SetLang'
+          - $ref: '#/components/messages/Ping'
+    subscribe:
+      summary: Messages the server pushes to the client.
+      message:
+        oneOf:
+          - $ref: '#/components/messages/Subscribed'
+          - $ref: '#/components/messages/Caption'
+          - $ref: '#/components/messages/NoSession'
+          - $ref: '#/components/messages/ErrorMsg'
+components:
+  messages:
+    Subscribed:
+      name: subscribed
+      payload:
+        type: object
+        required: [type, lang, langName, streamKey]
+        properties:
+          type: { const: subscribed }
+          lang: { type: string }
+          langName: { type: string }
+          streamKey: { type: string }
+    Caption:
+      name: caption
+      payload:
+        type: object
+        required: [type, lang, text, ts]
+        properties:
+          type: { const: caption }
+          lang: { type: string }
+          text: { type: string }
+          ts: { type: integer }
+    NoSession:
+      name: no_session
+      payload:
+        type: object
+        required: [type, message]
+        properties:
+          type: { const: no_session }
+          message: { type: string }
+    ErrorMsg:
+      name: error
+      payload:
+        type: object
+        required: [type, error]
+        properties:
+          type: { const: error }
+          error: { type: string }
+    SetLang:
+      name: setLang
+      payload:
+        type: object
+        required: [type, lang]
+        properties:
+          type: { const: setLang }
+          lang: { type: string }
+    Ping:
+      name: ping
+      payload:
+        type: object
+        required: [type]
+        properties:
+          type: { const: ping }

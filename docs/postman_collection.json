@@ -1,0 +1,59 @@
+﻿{
+  "info": {
+    "name": "StreamLab Translator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://translator.streamlab.cloud" },
+    { "key": "streamKey", "value": "HealingSchool" },
+    { "key": "secret", "value": "REPLACE_WITH_YOUR_SHARED_SECRET" }
+  ],
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        { "name": "GET /",           "request": { "method": "GET", "url": "{{baseUrl}}/" } },
+        { "name": "GET /health",     "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "GET /languages",  "request": { "method": "GET", "url": "{{baseUrl}}/languages" } },
+        { "name": "GET /sessions/:streamKey", "request": { "method": "GET", "url": "{{baseUrl}}/sessions/{{streamKey}}" } }
+      ]
+    },
+    {
+      "name": "Sessions (protected)",
+      "item": [
+        {
+          "name": "POST /sessions/start",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Streamlab-Secret", "value": "{{secret}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"streamKey\": \"{{streamKey}}\",\n  \"slug\": \"healing-school\"\n}" },
+            "url": "{{baseUrl}}/sessions/start"
+          }
+        },
+        {
+          "name": "POST /sessions/stop",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Streamlab-Secret", "value": "{{secret}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"streamKey\": \"{{streamKey}}\"\n}" },
+            "url": "{{baseUrl}}/sessions/stop"
+          }
+        },
+        {
+          "name": "GET /sessions",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "X-Streamlab-Secret", "value": "{{secret}}" } ],
+            "url": "{{baseUrl}}/sessions"
+          }
+        }
+      ]
+    }
+  ]
+}
