@@ -46,7 +46,7 @@ await app.register(websocket, {
     maxPayload: 1024 * 64,
     clientTracking: true,
   },
-})
+});
 
 // ---- Swagger UI at /docs ----
 const __filename_docs = fileURLToPath(import.meta.url)
@@ -60,7 +60,6 @@ try {
 } catch (err) {
   logger.warn({ err: err.message }, 'swagger ui not mounted (openapi.yaml missing?)')
 }
-;
 
 // ---- Auth helper for protected endpoints ----
 function requireSecret(req, reply) {

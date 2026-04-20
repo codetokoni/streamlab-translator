@@ -1,4 +1,4 @@
-﻿# StreamLab Translator â€” API Reference
+﻿# StreamLab Translator — API Reference
 
 **Base URL:** `https://translator.streamlab.cloud`
 **WebSocket URL:** `wss://translator.streamlab.cloud`
@@ -38,7 +38,7 @@ All require `X-Streamlab-Secret: <shared secret>`.
 Body: `{ "streamKey": "HealingSchool", "slug": "healing-school", "hlsUrl": "..." }`
 - `streamKey` required; `slug` and `hlsUrl` optional.
 - `hlsUrl` defaults to `${AMS_HLS_BASE}/${streamKey}.m3u8`.
-- Idempotent â€” returns the existing session if one is already running.
+- Idempotent — returns the existing session if one is already running.
 Response: `{ "ok": true, "session": SessionSnapshot }`.
 
 ### POST /sessions/stop
@@ -59,7 +59,7 @@ Both query params required. Public (no auth). Max payload 64 KB.
 - `{ "type":"error", "error":"..." }` (server closes with 1003)
 
 **Client â†’ server (optional):**
-- `{ "type":"setLang", "lang":"es" }` â€” switch language without reconnecting
+- `{ "type":"setLang", "lang":"es" }` — switch language without reconnecting
 - `{ "type":"ping" }`
 
 **Close codes:** `1003` bad params / unknown language; `1011` `no_session` expired.
@@ -91,9 +91,9 @@ Both query params required. Public (no auth). Max payload 64 KB.
 
 | Var | Required | Default | Purpose |
 |---|---|---|---|
-| `DEEPGRAM_API_KEY` | yes | â€” | Nova-3 STT |
-| `ANTHROPIC_API_KEY` | yes | â€” | Claude Haiku translation |
-| `STREAMLAB_SHARED_SECRET` | yes | â€” | Auth secret for protected endpoints |
+| `DEEPGRAM_API_KEY` | yes | — | Nova-3 STT |
+| `ANTHROPIC_API_KEY` | yes | — | Claude Haiku translation |
+| `STREAMLAB_SHARED_SECRET` | yes | — | Auth secret for protected endpoints |
 | `AMS_HLS_BASE` | no | `https://ingest.streamlab.cloud/LiveApp/streams` | HLS base URL |
 | `PORT` | no | `3000` | Listen port |
 | `HOST` | no | `0.0.0.0` | Bind address |
@@ -104,5 +104,5 @@ Both query params required. Public (no auth). Max payload 64 KB.
 
 - Live Swagger UI: https://translator.streamlab.cloud/docs
 - Raw OpenAPI JSON: https://translator.streamlab.cloud/docs/json
-- WebSocket schema: see [asyncapi.yaml](./asyncapi.yaml) â€” paste into https://studio.asyncapi.com/
+- WebSocket schema: see [asyncapi.yaml](./asyncapi.yaml) — paste into https://studio.asyncapi.com/
 - Postman: import [postman_collection.json](./postman_collection.json)
